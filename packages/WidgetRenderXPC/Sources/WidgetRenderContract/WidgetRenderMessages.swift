@@ -157,9 +157,10 @@ public struct WidgetRenderFrame: Equatable {
     public let top: Double
     public let scale: Double
     public let sizes: Int
-    public let pixelWidth: Int
-    public let pixelHeight: Int
-    public let bytesPerRow: Int
+    private let layout: WidgetSurfaceSnapshot
+    public var pixelWidth: Int { layout.width }
+    public var pixelHeight: Int { layout.height }
+    public var bytesPerRow: Int { layout.bytesPerRow }
     public let pixels: Data
 
     public init?(number: Int, slot: Int, width: Double, height: Double, top: Double, scale: Double, sizes: Int, pixelWidth: Int, pixelHeight: Int, bytesPerRow: Int, pixels: Data) {
@@ -172,7 +173,7 @@ public struct WidgetRenderFrame: Equatable {
               width.isFinite, width >= 1, width <= WidgetRenderLimits.maxWidth,
               scale.isFinite, scale >= 1, scale <= 4,
               WidgetSurfaceLayout.pixelSize(width: width, height: 1, scale: scale)?.width == pixelWidth,
-              WidgetSurfaceLayout.acceptable(width: pixelWidth, height: pixelHeight, stride: bytesPerRow, allocation: pixels.count),
+              let layout = WidgetSurfaceSnapshot(width: pixelWidth, height: pixelHeight, bytesPerRow: bytesPerRow, bytes: pixels.count),
               WidgetFrameGeometry(width: width, height: height, top: top, pixelWidth: pixelWidth, pixelHeight: pixelHeight) != nil else {
             return nil
         }
@@ -183,9 +184,7 @@ public struct WidgetRenderFrame: Equatable {
         self.top = top
         self.scale = scale
         self.sizes = sizes
-        self.pixelWidth = pixelWidth
-        self.pixelHeight = pixelHeight
-        self.bytesPerRow = bytesPerRow
+        self.layout = layout
         self.pixels = pixels
     }
 
